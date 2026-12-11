@@ -1,0 +1,189 @@
+= Environment-Centric Coordination
+Elena Yan <elena.yan@emse.fr>; Flavien Balbo <flavien.balbo@emse.fr>
+:revdate: October 19, 2026
+:encode: UTF-8
+:lang: en
+:sectids!:
+:sectnums:
+:sectnumlevels: 3
+:toclevels: 3
+:outlinelevels: 3
+:xrefstyle: short
+:toc: right
+:reproducible: true
+:nofooter:
+:sourceDir: ../code
+:source-highlighter: coderay
+:coderay-linenums-mode: inline
+
+|===
+a|*What you'll build*
+a|In this Practical Session you will implement some basic mechanisms for environment-centric coordination. This implementation will enable agents to coordinate the access to the rooms of the building. You will program this multi-agent system, situated in a simple environment.
+ |*What you will need*
+a|
+* Your favorite text editor or IDE
+* Java JDK (see link:https://github.com/jacamo-lang/jacamo/releases[version requirements])
+* A link:https://jacamo-lang.github.io/[JaCaMo platform] installed and configured (see link:https://jacamo-lang.github.io/[Installation instructions])
+a|*Code*
+a|
+You can link:{sourceDir}/initial.zip[download the initial code here].
+//In case of problem for installing it on your local configuration, you can find link:https://raw.githubusercontent.com/jacamo-lang/jacamo/master/src/main/resources/templates/build.gradle[template build.gradle] that you can customize to your application by replacing: 
+//* <VERSION> by the required JaCaMo release (e.g. 1.2)
+//* <PROJECT-FILE> by the name of the .jcm file that is used to launch your application (e.g. initial.jcm)
+|===
+
+== Preamble
+In this practical session, you will have to design and implement a coordination process based on the environment. 
+The use case is the same as in the link:../agt/usecase-agent-centric.html[Agent-Centric Coordination,window=_blank]. 
+
+We have the following constraint: only one task (plumbing, electricity …) can be proceed in a room per day. The duration of a task is one day.
+In order to ensure the coordination between companies we will consider the access to the rooms as resources that cannot be shared between the companies. For instance, when a company has the resource “access bathroom” no other company may access to this room (that is like a token). 
+To achieve this coordination mechanism, the agents use a shared space to write/read when they are in the rooms; all companies then share this information.
+
+
+== Deliverables
+Single document in **PDF format** containing all answers to the questions in this Practical Work.
+
+A compressed file containing the code of the final JaCaMo project implementation for this Practical Work.
+
+These files must be uploaded via link:https://ecampus.emse.fr/mod/assign/view.php?id=34618[eCampus,window=_blank] (Assignment **Environment-Centric Coordination**) no later than **November 02, 2026 at 23h59**.
+
+
+== Environment-Centric Coordination
+
+=== [Questions] Understanding the Environment Dimention
+
+. Find all the artefacts used in the building house example. In which workspace are they situated? How to classify them (i.e., resouce, coordination, or boundary artifact)?
+
+. Consider a coordination artifact. List all its observable properties and operations.
+
+. Consider the same coordination artifact. How is it created? Which agents observe it? Which agents act on it?
+
+=== [Practical Work] Coordination by using TupleSpace
+
+In order to coordinate the access to the rooms one per company, we need to share this information among the companies.
+The shared information is represented as a tuple defined as: `(Skill, Room, Day, Company)` where:
+
+- `Skill` is the 'key' for matching with the task that is executing (e.g., `painting`, `electricity`, `plumbing`).
+- `Room` is the room of the building that is executing the task (e.g., `kitchen`, `bedroom1`, `bedroom2`, `bathroom`).
+- `Day` is the number of the day (the building process is composed of 10 days).
+- `Company` is the winner company responsible for the task.
+
+For example, the tuple `(painting, kitchen, 1, companyA)` means that `companyA` is currently in the room `kitchen` for day `1`.
+
+We will use the shared space to store this information.
+In JaCaMo the shared space is already implemented by the artifact link:https://www.emse.fr/~boissier/enseignement/maop20-fall/doc/api/cartago-api/cartago/tools/TupleSpace.html[cartago.tools.TupleSpace,window=_blank] and its included as default artifact in the workspace, agents can directly use it.
+
+**Exercise 1**
+
+The current coordination process is based on organization and does not consider the access to the rooms of the building. In order to focus on this new coordination mechanism, we have to shortcut the organization-centric coordination mechanism. To do so, agents must know the result of the bidding process without using the organization artefact. The owner will directly inform the agent winning the bidding process.
+
+. Add at the end of the loop in the plan for the goal `show_winners` the instruction for sending the result to the winner of the task. It is a `tell` message with the belief `winner(Task)`. In addition, comment the call to `execute` in `have_a_house` plan. 
+
+. Add a new plan common to all the agents (in the `common.asl` file). This is triggered on the received belief for the tell message `winner(Task)`. In the plan:
+
+.. add a new tuple with the information (name of the agent, won task).  
+.. print a message about the agent name and the won task.
+.. add a template to read (command `rd`) from the shared space the equivalent information shared by the other agents.
+.. print the read tuple.
+
+Read the log and detail the evolution of the shared space. Explain the result.
+
+[start=3]
+. Comment the step c. of the previous question and replace the command `rd` by the command `in`.  What is the evolution of the shared space? Comment on the result.
+
+. Comment the step c. of the previous question and add a template to read (`rd`) and/or remove (`in`) with the name of a Task that does not exist (e.g. `running`). The objective is to see what happens with a template that is never satisfied. Comment on the result.
+
+. Implement the code to enable an agent to display all shared information except the one related to its winning task. 
+
+**Exercise 2**
+
+At first you have to update in the file `common.asl` with beliefs about the rooms where the tasks have to be fulfilled. 
+In our scenario, we only consider 4 rooms: `kitchen`, `bathroom`, `bedroom1` and `bedroom2`. 
+All skills do not need to access to all the rooms, we consider that: `painting` and `electricity` are required in all rooms and `plumbing` is only for `kitchen` and `bathroom`.
+
+For instance the belief `my_room(plumbing, bathroom) .` means that the task `plumbing` is required in `bathroom`. 
+Write the same for the other skills and rooms.
+
+Here is try of a code (add to `common.asl`) for coordinating the access to the rooms by the companies.
+
+```
++winner(Skill) : true 
+   <-
+    .my_name(Me); 
+    +day(1);
+    for (my_room(Skill,Room)) {
+        if (day(D) & D < 10) {
+            out(Skill,Room,D,Me);
+            -+day(D+1);
+            .print(Me, " reserve ", Room, " the day:", D, " for ", Skill);
+        }
+    } 
+    . 
+```
+
+. Explain the result before running the code. Why it cannot work? Run the code to confirm/infirm your understanding.
+
+Here is an alternative solution:
+
+```
++winner(Skill) : true 
+   <-
+    .my_name(Me); 
+    +day(1);
+    for (my_room(Skill,Room)) {
+        in(Room, F);
+        ?day(D);
+        if (F >= D) {
+            out(Room,F+1);
+            -+day(F+1);
+            .print(Me, " reserve ", Room, " the day:", F, " for ", Skill);
+        }
+    }
+    .
+```
+
+This new solution is based on the sharing of information about the availability of the rooms. 
+The shared information is represented as `(Room, Date)` where: 
+
+- `Room`: it will be the “key” for the matching process (e.g., `kitchen`, `bedroom1`, `bedroom2`, `bathroom`).
+- `Date`: a numerical value corresponding to the next date when the room will be available
+
+For instance, `(bathroom, 3)` means that the bathroom will be available the 3rd day of the building site. 
+
+
+Replace in `owner.asl` the implementation of the plan `prepare_site` by this new version:
+
+```
++!prepare_site
+    <- 
+       for (room(R)) {
+            out(R,1);
+            .print("creation room ", R);
+       }.
+```
+
+[start=2]
+. Explain the result before running the code. Why it cannot work? Run the code to confirm/infirm your understanding.
+
+. Improve the previous proposal and provide your solution to solve the problem. 
+
+
+=== Design the Environment of the MAC Project
+
+Now that you have a first understanding of the environment and practical work on implementing the environment-centirc coordination, let us start to think about the MAC project.
+
+Read and analyze the link:https://ci.mines-stetienne.fr/courses/mac/project/description.html[Project Description]. 
+
+Try to identify and design the parts related to the environment, use the following questions as guidelines:
+
+. How is structured the environment? One or multiple workspaces? What are the agents and artifacts working in the respective workspaces?
+. One or multiple artifacts? What is their classification (i.e., resouce, coordination, or boundary artifact)? 
+. What is the usage interface (observable properties, events, operations) of these artifact(s)?
+. How do the agents use these artefact(s)? 
+. How can the `TupleSpace` be used for coordination? What information should be shared between the agents? Which agents read and write this information? 
+
+Suggestion: you can draw the artifacts and their usage by the agents in a diagram, following the symbols presented in the lecture. 
+
+[IMPORTANT] 
+This exercise will be reused to integrate with the design of the Agent/Organization/Interaction-centric coordination of the Project in the other practical works. You will present the full design of the MAC Project during the practical session on **November 17, 2026**, and this will be evaluated.
