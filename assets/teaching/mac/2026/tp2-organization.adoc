@@ -1,0 +1,91 @@
+= Organization-Centric Coordination
+Elena Yan <elena.yan@emse.fr>; Flavien Balbo <flavien.balbo@emse.fr>
+:revdate: October 21, 2026
+:encode: UTF-8
+:lang: en
+:sectids!:
+:sectnums:
+:sectnumlevels: 3
+:toclevels: 3
+:outlinelevels: 3
+:xrefstyle: short
+:toc: right
+:reproducible: true
+:nofooter:
+:sourceDir: ../code
+:source-highlighter: coderay
+:coderay-linenums-mode: inline
+
+|===
+a|*What you'll build*
+a|In this Practical Session you will implement some basic mechanisms for organization-centric coordination. This implementation will enable agents to coordinate the building of a house. You will program this multi-agent system, situated in a simple environment.
+ |*What you will need*
+a|
+* Your favorite text editor or IDE
+* Java JDK (see link:https://github.com/jacamo-lang/jacamo/releases[version requirements])
+* A link:https://jacamo-lang.github.io/[JaCaMo platform] installed and configured (see link:https://jacamo-lang.github.io/[Installation instructions])
+a|*Code*
+a|
+You can link:{sourceDir}/initial.zip[download the initial code here].
+//In case of problem for installing it on your local configuration, you can find link:https://raw.githubusercontent.com/jacamo-lang/jacamo/master/src/main/resources/templates/build.gradle[template build.gradle] that you can customize to your application by replacing: 
+//* <VERSION> by the required JaCaMo release (e.g. 1.2)
+//* <PROJECT-FILE> by the name of the .jcm file that is used to launch your application (e.g. initial.jcm)
+|===
+
+== Preamble
+In this practical session, you will have to design and implement a coordination process based on the organization. 
+The use case is the same as in the link:../agt/usecase-agent-centric.html[Agent-Centric Coordination,window=_blank] for building a house. 
+
+In this version, we consider that the construction is started, i.e. the contracting phase is ended (a company is allocated to each task) and we focus on the **execution phase**.
+
+
+== Deliverables
+Single document in **PDF format** containing all answers to the questions in the Practical Work link:usecase-organization-centric-part-i.html[Part I,window=_blank] and link:usecase-organization-centric-part-ii.html[Part II,window=_blank].
+
+Two compressed files containing the code of the final JaCaMo project implementation for the Practical Work link:usecase-organization-centric-part-i.html[Part I,window=_blank] and link:usecase-organization-centric-part-ii.html[Part II,window=_blank].
+
+These files must be uploaded via link:https://ecampus.emse.fr/mod/assign/view.php?id=34618[eCampus,window=_blank] (Assignment **Organization-Centric Coordination**) no later than **November 16, 2026 at 23h59**.
+
+
+
+== Organization-Centric Coordination
+
+=== [Practical Work] Coordination by using the Organization
+
+Let us consider that the owner wants to build another identical house with the same budget, same companies, and same organization, after the completion of building the first house.
+
+Analyze the code of the owner agent for managing the organization and initiating the house building process. 
+
+Note that in this case, the structural specification remains the same since we have the same group of companies for building the house. However, the functional specification and the normative specification have to be instantiated a new one, since companies agents have to re-execute the tasks for the building of the new house. 
+
+Add a new plan that is triggered after the completion of the building of the first house. In this plan, you have to:
+
+. create another scheme for the building of the second house (e.g., named as "bhsch2"),
+
+. associate this scheme to the same group of companies created previously,
+
+. commit to the mission for managing the house building.
+
+Observe the result. If you add the new scheme in the inspector gui, you will be able to see the status of execution of this second scheme.
+
+
+=== Design the Organization of the MAC Project
+
+Now that you have a first understanding of the organization and practical work on implementing the organization-centirc coordination, let us start to think about the MAC project.
+
+Read and analyze the link:https://ci.mines-stetienne.fr/courses/mac/project/description.html[Project Description]. 
+
+Try to identify and design the parts related to the organization, use the following questions as guidelines:
+
+. How is specified the organization? What are the groups and roles in the structural specification? What are the scheme and missions in the functional specification? What are the norms in in the normative specification?
+
+. How the organization is created? How the scheme and missions are executed?
+
+. Depending on the order detail (with optionals or not), there can be several skateboard assembly plans. How can you handle this aspect in the design of the organization? 
+
+
+Suggestion: you can draw the structural and functional specification in a diagram, following the symbols presented in the lecture. 
+
+
+[IMPORTANT] 
+This exercise will be reused to integrate with the design of the Agent/Environment/Interaction-centric coordination of the Project in the other practical works. You will present the full design of the MAC Project during the practical session on **November 17, 2026**, and this will be evaluated.

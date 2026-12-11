@@ -1,0 +1,86 @@
+= Organization-Centric Coordination
+Elena Yan <elena.yan@emse.fr>; Flavien Balbo <flavien.balbo@emse.fr>
+:revdate: October 21, 2026
+:encode: UTF-8
+:lang: en
+:sectids!:
+:sectnums:
+:sectnumlevels: 3
+:toclevels: 3
+:outlinelevels: 3
+:xrefstyle: short
+:toc: right
+:reproducible: true
+:nofooter:
+:sourceDir: ../code
+:source-highlighter: coderay
+:coderay-linenums-mode: inline
+
+|===
+a|*What you'll build*
+a|In this Practical Session you will implement some basic mechanisms for organization-centric coordination. This implementation will enable agents to coordinate the building of a house. You will program this multi-agent system, situated in a simple environment.
+ |*What you will need*
+a|
+* Your favorite text editor or IDE
+* Java JDK (see link:https://github.com/jacamo-lang/jacamo/releases[version requirements])
+* A link:https://jacamo-lang.github.io/[JaCaMo platform] installed and configured (see link:https://jacamo-lang.github.io/[Installation instructions])
+a|*Code*
+a|
+You can link:{sourceDir}/initial.zip[download the initial code here].
+//In case of problem for installing it on your local configuration, you can find link:https://raw.githubusercontent.com/jacamo-lang/jacamo/master/src/main/resources/templates/build.gradle[template build.gradle] that you can customize to your application by replacing: 
+//* <VERSION> by the required JaCaMo release (e.g. 1.2)
+//* <PROJECT-FILE> by the name of the .jcm file that is used to launch your application (e.g. initial.jcm)
+|===
+
+== Preamble
+In this practical session, you will have to design and implement a coordination process based on the organization. 
+The use case is the same as in the link:../agt/usecase-agent-centric.html[Agent-Centric Coordination,window=_blank] for building a house. 
+
+In this version, we consider that the construction is started, i.e. the contracting phase is ended (a company is allocated to each task) and we focus on the **execution phase**.
+
+
+== Deliverables
+Single document in **PDF format** containing all answers to the questions in the Practical Work link:usecase-organization-centric-part-i.html[Part I,window=_blank] and link:usecase-organization-centric-part-ii.html[Part II,window=_blank].
+
+Two compressed files containing the code of the final JaCaMo project implementation for the Practical Work link:usecase-organization-centric-part-i.html[Part I,window=_blank] and link:usecase-organization-centric-part-ii.html[Part II,window=_blank].
+
+These files must be uploaded via link:https://ecampus.emse.fr/mod/assign/view.php?id=34618[eCampus,window=_blank] (Assignment **Organization-Centric Coordination**) no later than **November 16, 2026 at 23h59**.
+
+
+== Organization-Centric Coordination
+
+=== [Questions] Understanding the Organization Dimention
+
+The organization of the building house example is described in the `XML` file `src/org/house-os.xml`.
+
+. Describe the three parts for specifying the organization:
+
+.. Structural specification: what are the roles and groups involved in the house building? What
+are their links?
+
+.. Functional specification: How the agents will build the house? What will be the order of the
+building?
+
+.. Normative specification: What are the rules of building an house?
+
+. Find in the agent code (*.asl files) how this organization is created. 
+
+.. Execution of the structural specification: How is the group created? What are the agents that play a role in the organization? 
+
+.. Execution of the functional specification: How is the scheme created? By which agent? How are the several missions committed? By which agents? 
+
+.. Execution of the normative specification: How the norms influence the behavior of the agents? Are all the norms defined in the normative specification fulfilled by the agents? 
+
+Observe the beliefs of the agents through the "Agent mind Inspector" and compare them before the creation of the organization and after with the `execute` phase of the building house.
+What are the changes? How the agents perceive the states of the organization? 
+
+=== [Practical Work] Coordination by using the Organization
+
+Run the example with the execute phase of the building house and observe the result in the
+"Organisation Inspector" on the GUI or on the website (via http://localhost:3271). 
+
+. The initial organization has to be changed. The electrical system must be installed in parallel of plumbing. Exterior and interior paint must be done at end in parallel. Change the organization according to this modification. Observe the result in the Organization Inspector. Look at the definition of the functional specification.
+
+. The owner has a budget restriction, the owner wants to do the interior paint task by itself. Change the organization specification according to this modification. 
+Is it enough? Do modifications in order that the house building is completed. What happens? Which modification do you have to do to satisfy the modification of the owner?
+
